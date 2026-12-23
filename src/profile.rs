@@ -129,10 +129,20 @@ pub fn plan(sys: &dyn System, catalog: &[Tweak], profile: &Profile) -> Res<Profi
             ));
             continue;
         }
-        out.changes.extend(engine::plan_tweak(sys, t, *side)?);
+        let (changes, notes) = engine::plan_many(sys, [(t, *side)]);
+        out.changes.extend(changes);
+        out.notes.extend(notes);
     }
     if !profile.remove_apps.is_empty() {
-        let installed = sys.apps()?;
+        let installed = match sys.apps() {
+            Ok(list) => list,
+            Err(e) => {
+                out.notes.push(format!(
+                    "The apps could not be listed, so none is removed: {e}"
+                ));
+                return Ok(out);
+            }
+        };
         for name in &profile.remove_apps {
             match installed.iter().find(|a| a.name.eq_ignore_ascii_case(name)) {
                 None => out

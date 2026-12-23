@@ -1,0 +1,2666 @@
+{
+  "next_id": 112,
+  "batches": [
+    {
+      "id": 1,
+      "time": 1795073400,
+      "label": "Apply recommended",
+      "restore_point": true
+    },
+    {
+      "id": 51,
+      "time": 1795325400,
+      "label": "Remove 2 apps",
+      "restore_point": false
+    },
+    {
+      "id": 54,
+      "time": 1795422600,
+      "label": "Apply 3 settings",
+      "restore_point": false
+    },
+    {
+      "id": 58,
+      "time": 1766000000,
+      "label": "Apply recommended",
+      "restore_point": true
+    }
+  ],
+  "entries": [
+    {
+      "id": 2,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.diagnostic_level",
+      "title": "Send only required diagnostic data",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+        "name": "AllowTelemetry"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 3,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.device_name",
+      "title": "Leave the PC name out of diagnostic data",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+        "name": "AllowDeviceNameInTelemetry"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 4,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.tailored_experiences",
+      "title": "Don't use diagnostic data for tailored tips and ads",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+        "name": "TailoredExperiencesWithDiagnosticDataEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 5,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.feedback_frequency",
+      "title": "Never ask for feedback",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Siuf\\Rules",
+        "name": "NumberOfSIUFInPeriod"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 6,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.feedback_notifications",
+      "title": "Turn off feedback notifications for everyone",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+        "name": "DoNotShowFeedbackNotifications"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 7,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.inking_typing_personalization",
+      "title": "Stop collecting your typing and handwriting for a personal dictionary",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\InputPersonalization",
+        "name": "RestrictImplicitInkCollection"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 8,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.inking_typing_personalization",
+      "title": "Stop collecting your typing and handwriting for a personal dictionary",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\InputPersonalization",
+        "name": "RestrictImplicitTextCollection"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 9,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.inking_typing_personalization",
+      "title": "Stop collecting your typing and handwriting for a personal dictionary",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\InputPersonalization\\TrainedDataStore",
+        "name": "HarvestContacts"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 10,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.inking_typing_personalization",
+      "title": "Stop collecting your typing and handwriting for a personal dictionary",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Personalization\\Settings",
+        "name": "AcceptedPrivacyPolicy"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 11,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.improve_inking_typing",
+      "title": "Don't send inking and typing data to Microsoft",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Input\\TIPC",
+        "name": "Enabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 12,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.handwriting_sharing",
+      "title": "Don't share handwriting data or error reports",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\TabletPC",
+        "name": "PreventHandwritingDataSharing"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 13,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.handwriting_sharing",
+      "title": "Don't share handwriting data or error reports",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\HandwritingErrorReports",
+        "name": "PreventHandwritingErrorReports"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 14,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.ceip",
+      "title": "Leave the Customer Experience Improvement Program",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows",
+        "name": "CEIPEnable"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 15,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.app_compat",
+      "title": "Turn off app compatibility telemetry",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+        "name": "AITEnable"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 16,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.app_compat",
+      "title": "Turn off app compatibility telemetry",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+        "name": "DisableInventory"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 17,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "telemetry.app_compat",
+      "title": "Turn off app compatibility telemetry",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+        "name": "DisableUAR"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 18,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.advertising_id",
+      "title": "Turn off the advertising ID",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+        "name": "Enabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 19,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.advertising_id_policy",
+      "title": "Turn off the advertising ID for everyone",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo",
+        "name": "DisabledByGroupPolicy"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 20,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.tailored_experiences_policy",
+      "title": "Block tailored experiences for this account",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+        "name": "DisableTailoredExperiencesWithDiagnosticData"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 21,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.start_suggestions",
+      "title": "Turn off app suggestions in Start",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-338388Enabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 22,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.start_suggestions",
+      "title": "Turn off app suggestions in Start",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SystemPaneSuggestionsEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 23,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.lock_screen_tips",
+      "title": "Turn off fun facts and tips on the lock screen",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "RotatingLockScreenOverlayEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 24,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.lock_screen_tips",
+      "title": "Turn off fun facts and tips on the lock screen",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-338387Enabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 25,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.settings_suggestions",
+      "title": "Turn off suggested content in Settings",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-338393Enabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 26,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.settings_suggestions",
+      "title": "Turn off suggested content in Settings",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-353694Enabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 27,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.settings_suggestions",
+      "title": "Turn off suggested content in Settings",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-353696Enabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 28,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.tips_notifications",
+      "title": "Turn off tips and suggestions notifications",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-338389Enabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 29,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.tips_notifications",
+      "title": "Turn off tips and suggestions notifications",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SoftLandingEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 30,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.welcome_experience",
+      "title": "Don't show the welcome experience after updates",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-310093Enabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 31,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.finish_setup",
+      "title": "Don't suggest ways to finish setting up the PC",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+        "name": "ScoobeSystemSettingEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 32,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.silent_app_installs",
+      "title": "Stop suggested apps from installing by themselves",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SilentInstalledAppsEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 33,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.silent_app_installs",
+      "title": "Stop suggested apps from installing by themselves",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "OemPreInstalledAppsEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 34,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.silent_app_installs",
+      "title": "Stop suggested apps from installing by themselves",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "PreInstalledAppsEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 35,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.silent_app_installs",
+      "title": "Stop suggested apps from installing by themselves",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "PreInstalledAppsEverEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 36,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.explorer_sync_notifications",
+      "title": "Turn off sync provider ads in File Explorer",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "ShowSyncProviderNotifications"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 37,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.suggested_notifications",
+      "title": "Turn off suggested actions notifications",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.Suggested",
+        "name": "Enabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 38,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.start_recommendations",
+      "title": "Turn off tips and app promotions in Start",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "Start_IrisRecommendations"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 39,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.start_account_notifications",
+      "title": "Turn off account notifications in Start",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "Start_AccountNotifications"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 40,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.language_list",
+      "title": "Don't share your language list with websites",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "Control Panel\\International\\User Profile",
+        "name": "HttpAcceptLanguageOptOut"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 41,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.third_party_suggestions",
+      "title": "Turn off suggestions from other companies",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+        "name": "DisableThirdPartySuggestions"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 42,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "ads.consumer_features",
+      "title": "Turn off Microsoft consumer experiences",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+        "name": "DisableWindowsConsumerFeatures"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 43,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "search.web_results",
+      "title": "Turn off Bing web results in Start search",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+        "name": "DisableSearchBoxSuggestions"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 44,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "search.bing",
+      "title": "Don't search the web from Start",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search",
+        "name": "BingSearchEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 45,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "search.bing",
+      "title": "Don't search the web from Start",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search",
+        "name": "CortanaConsent"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 46,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "search.web_policy",
+      "title": "Block web search in Windows search for everyone",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+        "name": "ConnectedSearchUseWeb"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 47,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "search.web_policy",
+      "title": "Block web search in Windows search for everyone",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+        "name": "DisableWebSearch"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 48,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "search.highlights",
+      "title": "Turn off search highlights",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+        "name": "IsDynamicSearchBoxEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 49,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "search.highlights_policy",
+      "title": "Turn off search highlights for everyone",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+        "name": "EnableDynamicContentInWSB"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 50,
+      "batch": 1,
+      "time": 1795073400,
+      "tweak": "search.location",
+      "title": "Don't let search use your location",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+        "name": "AllowSearchToUseLocation"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 52,
+      "batch": 51,
+      "time": 1795325400,
+      "tweak": "app",
+      "title": "Weather",
+      "target": {
+        "kind": "App",
+        "name": "Microsoft.BingWeather"
+      },
+      "before": {
+        "kind": "App",
+        "value": true
+      },
+      "after": {
+        "kind": "App",
+        "value": false
+      },
+      "undone": false
+    },
+    {
+      "id": 53,
+      "batch": 51,
+      "time": 1795325400,
+      "tweak": "app",
+      "title": "Tips",
+      "target": {
+        "kind": "App",
+        "name": "Microsoft.Getstarted"
+      },
+      "before": {
+        "kind": "App",
+        "value": true
+      },
+      "after": {
+        "kind": "App",
+        "value": false
+      },
+      "undone": false
+    },
+    {
+      "id": 55,
+      "batch": 54,
+      "time": 1795422600,
+      "tweak": "ai.cortana",
+      "title": "Turn off Cortana",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+        "name": "AllowCortana"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 56,
+      "batch": 54,
+      "time": 1795422600,
+      "tweak": "ai.copilot_button",
+      "title": "Hide the Copilot button on the taskbar",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "ShowCopilotButton"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 57,
+      "batch": 54,
+      "time": 1795422600,
+      "tweak": "ai.recall_snapshots",
+      "title": "Don't let Recall save snapshots",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+        "name": "DisableAIDataAnalysis"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 59,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "telemetry.diagnostic_level",
+      "title": "Send only required diagnostic data",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+        "name": "AllowTelemetry"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 60,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "activity.history",
+      "title": "Turn off activity history",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "EnableActivityFeed"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 61,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "activity.history",
+      "title": "Turn off activity history",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "PublishUserActivities"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 62,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "activity.history",
+      "title": "Turn off activity history",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "UploadUserActivities"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 63,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "activity.cloud_clipboard",
+      "title": "Don't sync the clipboard across devices",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Clipboard",
+        "name": "EnableCloudClipboard"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 64,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "activity.cloud_clipboard_policy",
+      "title": "Block clipboard sync across devices for everyone",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "AllowCrossDeviceClipboard"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 65,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "activity.office_com_files",
+      "title": "Don't show Office.com files in File Explorer",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+        "name": "ShowCloudFilesInQuickAccess"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 66,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "ai.recall_snapshots_machine",
+      "title": "Don't let Recall save snapshots for anyone",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+        "name": "DisableAIDataAnalysis"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 67,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "ai.edge_page_context",
+      "title": "Don't let Copilot in Edge read the page you are on",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "CopilotPageContext"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 68,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "permissions.account_info",
+      "title": "Don't let apps read your account info",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userAccountInformation",
+        "name": "Value"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "String",
+          "data": "Deny"
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 69,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "permissions.app_diagnostics",
+      "title": "Don't let apps read other apps' diagnostics",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appDiagnostics",
+        "name": "Value"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "String",
+          "data": "Deny"
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 70,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "permissions.tasks",
+      "title": "Don't let apps read your tasks",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userDataTasks",
+        "name": "Value"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "String",
+          "data": "Deny"
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 71,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "permissions.motion",
+      "title": "Don't let apps read your motion activity",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\activity",
+        "name": "Value"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "String",
+          "data": "Deny"
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 72,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "edge.diagnostic_data",
+      "title": "Send no optional diagnostic data from Edge",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "DiagnosticData"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 73,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "edge.personalization_reporting",
+      "title": "Don't use browsing history for ads and news",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "PersonalizationReportingEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 74,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "edge.do_not_track",
+      "title": "Send Do Not Track requests",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "ConfigureDoNotTrack"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 75,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "edge.spotlight_recommendations",
+      "title": "Turn off Edge recommendations and promotions",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "SpotlightExperiencesAndRecommendationsEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 76,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "edge.spotlight_recommendations",
+      "title": "Turn off Edge recommendations and promotions",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "ShowRecommendationsEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 77,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "edge.shopping",
+      "title": "Turn off shopping features in Edge",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "EdgeShoppingAssistantEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 78,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "edge.alternate_error_pages",
+      "title": "Don't send failed addresses to Microsoft",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "AlternateErrorPagesEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 79,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "edge.feedback",
+      "title": "Turn off feedback in Edge",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "UserFeedbackAllowed"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 80,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "edge.new_tab_content",
+      "title": "Turn off Microsoft news on the new tab page",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "NewTabPageContentEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 81,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "office.diagnostic_data",
+      "title": "Send no diagnostic data from Office",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Office\\Common\\ClientTelemetry",
+        "name": "SendTelemetry"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 3
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 82,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "office.diagnostic_data",
+      "title": "Send no diagnostic data from Office",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\Common\\ClientTelemetry",
+        "name": "DisableTelemetry"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 83,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "office.ceip",
+      "title": "Leave the Office improvement program",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\Common",
+        "name": "QMEnable"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 84,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "office.ceip",
+      "title": "Leave the Office improvement program",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\Common",
+        "name": "UpdateReliabilityData"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 85,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "office.feedback",
+      "title": "Turn off feedback and surveys in Office",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\Common\\Feedback",
+        "name": "Enabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 86,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "office.feedback",
+      "title": "Turn off feedback and surveys in Office",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\Common\\Feedback",
+        "name": "IncludeScreenshot"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 87,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "office.feedback",
+      "title": "Turn off feedback and surveys in Office",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\Common\\Feedback",
+        "name": "SurveyEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 88,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "office.linkedin",
+      "title": "Turn off LinkedIn features in Office",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\Common",
+        "name": "LinkedIn"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 89,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "office.telemetry_logging",
+      "title": "Turn off Office telemetry logging and upload",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\OSM",
+        "name": "EnableLogging"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 90,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "office.telemetry_logging",
+      "title": "Turn off Office telemetry logging and upload",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\OSM",
+        "name": "EnableUpload"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 91,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "office.optional_connected",
+      "title": "Turn off optional connected experiences in Office",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Office\\16.0\\Common\\Privacy",
+        "name": "ControllerConnectedServicesEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 2
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 92,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "sharing.delivery_optimization",
+      "title": "Don't share updates with other PCs",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+        "name": "DODownloadMode"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 93,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "sharing.wifi_sense",
+      "title": "Don't connect to suggested open hotspots",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Microsoft\\WcmSvc\\wifinetworkmanager\\config",
+        "name": "AutoConnectAllowedOEM"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 94,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "sharing.hotspot_reporting",
+      "title": "Don't report Wi-Fi hotspots to Microsoft",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Microsoft\\PolicyManager\\default\\WiFi\\AllowWiFiHotSpotReporting",
+        "name": "value"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 95,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "sharing.hotspot_reporting",
+      "title": "Don't report Wi-Fi hotspots to Microsoft",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Microsoft\\PolicyManager\\default\\WiFi\\AllowAutoConnectToWiFiSenseHotspots",
+        "name": "value"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 96,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "widgets.taskbar_button",
+      "title": "Hide the Widgets button on the taskbar",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "TaskbarDa"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 97,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "widgets.lock_screen",
+      "title": "Turn off widgets on the lock screen",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Dsh",
+        "name": "DisableWidgetsOnLockScreen"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 1
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 98,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "widgets.news_and_interests",
+      "title": "Hide news and interests on the taskbar (Windows 10)",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Feeds",
+        "name": "ShellFeedsTaskbarViewMode"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 2
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 99,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "widgets.feeds_policy",
+      "title": "Turn off news and interests for everyone (Windows 10)",
+      "target": {
+        "kind": "Reg",
+        "hive": "LocalMachine",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds",
+        "name": "EnableFeeds"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 100,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "gaming.background_recording",
+      "title": "Don't record games in the background",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+        "name": "HistoricalCaptureEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 101,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "gaming.record_microphone",
+      "title": "Don't record the microphone in game clips",
+      "target": {
+        "kind": "Reg",
+        "hive": "CurrentUser",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+        "name": "AudioCaptureEnabled"
+      },
+      "before": {
+        "kind": "Reg",
+        "value": null
+      },
+      "after": {
+        "kind": "Reg",
+        "value": {
+          "type": "Dword",
+          "data": 0
+        }
+      },
+      "undone": false
+    },
+    {
+      "id": 102,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "services.diagtrack",
+      "title": "Disable the telemetry service",
+      "target": {
+        "kind": "Service",
+        "name": "DiagTrack"
+      },
+      "before": {
+        "kind": "Service",
+        "value": "Automatic"
+      },
+      "after": {
+        "kind": "Service",
+        "value": "Disabled"
+      },
+      "undone": false
+    },
+    {
+      "id": 103,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "services.ceip_tasks",
+      "title": "Disable the improvement program tasks",
+      "target": {
+        "kind": "Task",
+        "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator"
+      },
+      "before": {
+        "kind": "Task",
+        "value": true
+      },
+      "after": {
+        "kind": "Task",
+        "value": false
+      },
+      "undone": false
+    },
+    {
+      "id": 104,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "services.ceip_tasks",
+      "title": "Disable the improvement program tasks",
+      "target": {
+        "kind": "Task",
+        "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip"
+      },
+      "before": {
+        "kind": "Task",
+        "value": true
+      },
+      "after": {
+        "kind": "Task",
+        "value": false
+      },
+      "undone": false
+    },
+    {
+      "id": 105,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "services.autochk_proxy",
+      "title": "Disable the disk check data task",
+      "target": {
+        "kind": "Task",
+        "path": "\\Microsoft\\Windows\\Autochk\\Proxy"
+      },
+      "before": {
+        "kind": "Task",
+        "value": true
+      },
+      "after": {
+        "kind": "Task",
+        "value": false
+      },
+      "undone": false
+    },
+    {
+      "id": 106,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "services.disk_diagnostic",
+      "title": "Disable the disk diagnostic data task",
+      "target": {
+        "kind": "Task",
+        "path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector"
+      },
+      "before": {
+        "kind": "Task",
+        "value": true
+      },
+      "after": {
+        "kind": "Task",
+        "value": false
+      },
+      "undone": false
+    },
+    {
+      "id": 107,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "services.feedback_tasks",
+      "title": "Disable the feedback tasks",
+      "target": {
+        "kind": "Task",
+        "path": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClient"
+      },
+      "before": {
+        "kind": "Task",
+        "value": true
+      },
+      "after": {
+        "kind": "Task",
+        "value": false
+      },
+      "undone": false
+    },
+    {
+      "id": 108,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "services.feedback_tasks",
+      "title": "Disable the feedback tasks",
+      "target": {
+        "kind": "Task",
+        "path": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClientOnScenarioDownload"
+      },
+      "before": {
+        "kind": "Task",
+        "value": true
+      },
+      "after": {
+        "kind": "Task",
+        "value": false
+      },
+      "undone": false
+    },
+    {
+      "id": 109,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "services.office_telemetry_tasks",
+      "title": "Disable the Office telemetry tasks",
+      "target": {
+        "kind": "Task",
+        "path": "\\Microsoft\\Office\\OfficeTelemetryAgentLogOn"
+      },
+      "before": {
+        "kind": "Task",
+        "value": true
+      },
+      "after": {
+        "kind": "Task",
+        "value": false
+      },
+      "undone": false
+    },
+    {
+      "id": 110,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "services.office_telemetry_tasks",
+      "title": "Disable the Office telemetry tasks",
+      "target": {
+        "kind": "Task",
+        "path": "\\Microsoft\\Office\\OfficeTelemetryAgentFallBack"
+      },
+      "before": {
+        "kind": "Task",
+        "value": true
+      },
+      "after": {
+        "kind": "Task",
+        "value": false
+      },
+      "undone": false
+    },
+    {
+      "id": 111,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "services.office_telemetry_tasks",
+      "title": "Disable the Office telemetry tasks",
+      "target": {
+        "kind": "Task",
+        "path": "\\Microsoft\\Office\\OfficeTelemetryAgentLogOn2016"
+      },
+      "before": {
+        "kind": "Task",
+        "value": true
+      },
+      "after": {
+        "kind": "Task",
+        "value": false
+      },
+      "undone": false
+    },
+    {
+      "id": 112,
+      "batch": 58,
+      "time": 1766000000,
+      "tweak": "services.office_telemetry_tasks",
+      "title": "Disable the Office telemetry tasks",
+      "target": {
+        "kind": "Task",
+        "path": "\\Microsoft\\Office\\OfficeTelemetryAgentFallBack2016"
+      },
+      "before": {
+        "kind": "Task",
+        "value": true
+      },
+      "after": {
+        "kind": "Task",
+        "value": false
+      },
+      "undone": true
+    }
+  ]
+}

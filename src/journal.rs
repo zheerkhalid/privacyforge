@@ -4,6 +4,7 @@
 use crate::engine::{Change, Outcome};
 use crate::model::{Snap, Target};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
@@ -37,10 +38,25 @@ pub struct Journal {
     pub next_id: u64,
     pub batches: Vec<Batch>,
     pub entries: Vec<Entry>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pending: Option<Pending>,
+}
+
+/// Work that was started and not yet entered: written before the first
+/// change, so that nothing is lost when PrivacyForge or Windows stops half
+/// way. See [`crate::apply`].
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Pending {
+    pub label: String,
+    pub time: i64,
+    pub changes: Vec<Change>,
+    /// The steps of an undo; `None` for an apply.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub undo: Option<Vec<UndoStep>>,
 }
 
 /// One step of an undo: the change to make (if any) and the entries it closes.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UndoStep {
     /// `None` when the entries were overwritten later and need no write.
     pub change: Option<Change>,
@@ -52,23 +68,107 @@ impl Journal {
         dir.join("journal.json")
     }
 
-    /// Loads the journal; a missing file is an empty journal.
+    /// The state before the last save.
+    fn backup_path(dir: &Path) -> PathBuf {
+        dir.join("journal.json.bak")
+    }
+
+    /// Loads the journal; a missing file is an empty journal. From a damaged
+    /// one everything readable is taken, completed from the backup.
+    /// `Err` means the file is there but Windows does not let us read it: the
+    /// journal must not be replaced then.
     pub fn load(dir: &Path) -> Result<Journal, String> {
-        match std::fs::read_to_string(Self::path(dir)) {
-            Ok(text) => serde_json::from_str(&text)
-                .map_err(|e| format!("the journal could not be read: {e}")),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Journal::default()),
-            Err(e) => Err(format!("the journal could not be read: {e}")),
+        Self::open(dir).map(|(j, _)| j)
+    }
+
+    /// Like [`Journal::load`]; also says what happened to a damaged journal.
+    pub fn open(dir: &Path) -> Result<(Journal, Option<String>), String> {
+        let path = Self::path(dir);
+        let bytes = match crate::settings::read_patiently(&path) {
+            Ok(b) => b,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                return Ok((Journal::default(), None))
+            }
+            Err(e) => return Err(format!("the undo journal could not be read: {e}")),
+        };
+        if let Ok(j) = serde_json::from_slice(&bytes) {
+            return Ok((j, None));
         }
+        // Keep the damaged file for whoever can make more of it.
+        let copy = dir.join(format!("journal.damaged-{}.json", crate::sys::now()));
+        std::fs::write(&copy, &bytes)
+            .map_err(|e| format!("the undo journal is damaged and could not be set aside: {e}"))?;
+        let mut j = Self::salvage(&bytes);
+        let saved = std::fs::read(Self::backup_path(dir)).unwrap_or_default();
+        let backup: Journal =
+            serde_json::from_slice(&saved).unwrap_or_else(|_| Self::salvage(&saved));
+        for b in backup.batches {
+            if !j.batches.iter().any(|x| x.id == b.id) {
+                j.batches.push(b);
+            }
+        }
+        for e in backup.entries {
+            if !j.entries.iter().any(|x| x.id == e.id) {
+                j.entries.push(e);
+            }
+        }
+        // Work of the last run that is not among the batches: look again at
+        // what became of it.
+        j.pending = backup.pending.filter(|p| {
+            !j.batches
+                .iter()
+                .any(|b| b.time == p.time && b.label == p.label)
+        });
+        j.batches.sort_by_key(|b| b.id);
+        j.entries.sort_by_key(|e| e.id);
+        let last = j.entries.iter().map(|e| e.id);
+        let last = last.chain(j.batches.iter().map(|b| b.id)).max();
+        j.next_id = j.next_id.max(backup.next_id).max(last.unwrap_or(0));
+        let note = format!(
+            "The undo journal was damaged. {} recorded change{} could be read again; the damaged file was kept as {}.",
+            j.entries.len(),
+            if j.entries.len() == 1 { "" } else { "s" },
+            copy.file_name().unwrap_or_default().to_string_lossy()
+        );
+        Ok((j, Some(note)))
+    }
+
+    /// Takes every readable piece out of a damaged journal: entries and
+    /// batches are looked for one by one, wherever the text breaks off.
+    fn salvage(bytes: &[u8]) -> Journal {
+        let text = String::from_utf8_lossy(bytes);
+        let mut j = Journal::default();
+        for (at, _) in text.match_indices('{') {
+            let mut one = serde_json::Deserializer::from_str(&text[at..]).into_iter::<Value>();
+            let Some(Ok(value)) = one.next() else {
+                continue;
+            };
+            if let Ok(e) = serde_json::from_value::<Entry>(value.clone()) {
+                if !j.entries.iter().any(|x| x.id == e.id) {
+                    j.entries.push(e);
+                }
+            } else if value.get("label").is_some() && value.get("id").is_some() {
+                if let Ok(b) = serde_json::from_value::<Batch>(value) {
+                    if !j.batches.iter().any(|x| x.id == b.id) {
+                        j.batches.push(b);
+                    }
+                }
+            }
+        }
+        j
     }
 
     /// Saves atomically (write a temporary file, then rename it over).
     pub fn save(&self, dir: &Path) -> Result<(), String> {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         let text = serde_json::to_string_pretty(self).map_err(|e| e.to_string())?;
-        let tmp = dir.join("journal.json.tmp");
-        std::fs::write(&tmp, text).map_err(|e| e.to_string())?;
-        std::fs::rename(&tmp, Self::path(dir)).map_err(|e| e.to_string())
+        let path = Self::path(dir);
+        // Only a good journal may become the backup.
+        let old = std::fs::read(&path).unwrap_or_default();
+        if serde_json::from_slice::<Journal>(&old).is_ok() {
+            let _ = crate::settings::write_atomic(&Self::backup_path(dir), &old);
+        }
+        crate::settings::write_atomic(&path, text.as_bytes()).map_err(|e| e.to_string())
     }
 
     fn next(&mut self) -> u64 {

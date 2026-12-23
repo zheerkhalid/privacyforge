@@ -1,9 +1,10 @@
 //! Tests of the engine, the journal, profiles, the score and revert
 //! detection, against a small hand-made catalog and an in-memory PC.
 
+use crate::apply;
 use crate::backend::{self, MemorySystem, System};
 use crate::engine::{self, Change, ElevatedRequest, ElevatedResponse, Side, State};
-use crate::journal::{self, Journal};
+use crate::journal::{self, Journal, Pending};
 use crate::model::{Category, Hive, Level, Op, RegValue, Snap, StartType, Target, Tweak, Val};
 use crate::profile::{self, Profile};
 
@@ -327,8 +328,19 @@ fn journal_save_and_load() {
     j.record("Apply recommended", &out, true, 42);
     j.save(&dir).unwrap();
     assert_eq!(Journal::load(&dir).unwrap(), j);
+    // Without anything readable, and without a backup: empty, but the file
+    // is kept and there is a message.
+    let _ = std::fs::remove_file(dir.join("journal.json.bak"));
     std::fs::write(Journal::path(&dir), "{not json").unwrap();
-    assert!(Journal::load(&dir).is_err());
+    let (empty, note) = Journal::open(&dir).unwrap();
+    assert_eq!(empty, Journal::default());
+    let copy = std::fs::read_dir(&dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .find(|n| n.starts_with("journal.damaged-"))
+        .unwrap();
+    assert!(note.unwrap().contains(&copy));
+    assert_eq!(std::fs::read(dir.join(copy)).unwrap(), b"{not json");
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
@@ -550,4 +562,355 @@ fn memory_backend_basics() {
     };
     assert!(backend::write(&mut sys, &t, &Snap::Service(None)).is_err());
     assert!(backend::write(&mut sys, &t, &Snap::Task(Some(true))).is_err());
+}
+
+fn temp(name: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("pf-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn work(changes: Vec<Change>) -> Pending {
+    Pending {
+        label: "Apply recommended".into(),
+        time: 100,
+        changes,
+        undo: None,
+    }
+}
+
+/// Files written by the published version 1.0.1.
+#[test]
+fn files_of_version_1_0_1_open_unchanged() {
+    let from = std::path::Path::new("tests/fixtures/v1.0.1");
+    let dir = temp("compat");
+    for f in ["journal.json", "settings.json", "profile.json"] {
+        std::fs::copy(from.join(f), dir.join(f)).unwrap();
+    }
+    let (j, note) = Journal::open(&dir).unwrap();
+    assert_eq!(note, None);
+    assert_eq!((j.entries.len(), j.batches.len(), j.next_id), (108, 4, 112));
+    assert_eq!(j.entries.iter().filter(|e| e.undone).count(), 1);
+    assert_eq!(j.batches[3].time, 1_766_000_000);
+    // Saving writes the same values again.
+    j.save(&dir).unwrap();
+    let read = |p: std::path::PathBuf| -> serde_json::Value {
+        serde_json::from_slice(&std::fs::read(p).unwrap()).unwrap()
+    };
+    assert_eq!(
+        read(dir.join("journal.json")),
+        read(from.join("journal.json"))
+    );
+    // Everything in it can still be undone.
+    let catalog = crate::catalog::catalog();
+    let mut sys = crate::demo::system();
+    let steps = j.undo_plan(&j.ids_all());
+    assert!(!steps.is_empty());
+    let undo = Pending {
+        label: "Undo everything".into(),
+        time: 200,
+        changes: journal::changes_of(&steps),
+        undo: Some(steps),
+    };
+    let ran = apply::run(&mut sys, None, &dir, undo.clone(), None).unwrap();
+    assert!(ran.result.outcomes.iter().all(|o| o.error.is_none()));
+    assert!(ran.journal.ids_all().is_empty());
+    for c in &undo.changes {
+        assert_eq!(backend::read(&sys, &c.target).unwrap(), c.after);
+    }
+
+    let s = crate::settings::Settings::load(&dir);
+    assert_eq!(s.theme, crate::settings::ThemeChoice::Light);
+    assert!(!s.restore_point);
+    let text = std::fs::read_to_string(dir.join("profile.json")).unwrap();
+    let p = Profile::from_json(&text).unwrap();
+    let plan = profile::plan(&crate::demo::system(), catalog, &p).unwrap();
+    assert!(!plan.changes.is_empty());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_damaged_journal_keeps_every_readable_change() {
+    let dir = temp("damaged");
+    let from = std::path::Path::new("tests/fixtures/v1.0.1/journal.json");
+    let good = std::fs::read(from).unwrap();
+    let whole: Journal = serde_json::from_slice(&good).unwrap();
+
+    // Cut off in the middle, without a backup.
+    std::fs::write(Journal::path(&dir), &good[..good.len() / 2]).unwrap();
+    let (j, note) = Journal::open(&dir).unwrap();
+    assert!(note.is_some());
+    assert_eq!(j.batches, whole.batches);
+    assert!(j.entries.len() > 40 && j.entries.len() < 60);
+    assert_eq!(j.entries[..], whole.entries[..j.entries.len()]);
+    assert!(j.next_id >= j.entries.last().unwrap().id);
+
+    // The same with a backup: nothing is missing.
+    whole.save(&dir).unwrap();
+    whole.save(&dir).unwrap();
+    std::fs::write(Journal::path(&dir), &good[..good.len() / 2]).unwrap();
+    let (j, notes) = apply::recover(&pc(), &dir).unwrap();
+    assert_eq!(j, whole);
+    assert_eq!(notes.len(), 1);
+    // Repaired on the disk, too, so it is told only once.
+    assert_eq!(apply::recover(&pc(), &dir).unwrap(), (whole, Vec::new()));
+
+    // A file full of zeros, as a power cut can leave it.
+    std::fs::write(Journal::path(&dir), vec![0u8; good.len()]).unwrap();
+    assert_eq!(Journal::open(&dir).unwrap().0.entries, j.entries);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn an_unreadable_journal_stops_the_changes() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let dir = temp("locked");
+    let mut sys = pc();
+    let plan = engine::plan_recommended(&sys, CAT).unwrap();
+    apply::run(&mut sys, None, &dir, work(plan.clone()), None).unwrap();
+    let saved = Journal::load(&dir).unwrap();
+    let mut sys = pc();
+    let held = std::fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(Journal::path(&dir))
+        .unwrap();
+    assert!(apply::run(&mut sys, None, &dir, work(plan.clone()), None).is_err());
+    assert_eq!(state(&sys, "ads"), State::NotPrivate);
+    drop(held);
+    assert_eq!(Journal::load(&dir).unwrap(), saved);
+
+    // Nor does anything happen while another PrivacyForge is at work.
+    let other = apply::lock(&dir).unwrap();
+    let e = apply::run(&mut sys, None, &dir, work(plan.clone()), None).unwrap_err();
+    assert!(e.contains("Another PrivacyForge"), "{e}");
+    assert_eq!(state(&sys, "ads"), State::NotPrivate);
+    drop(other);
+    apply::run(&mut sys, None, &dir, work(plan), None).unwrap();
+    assert_eq!(Journal::load(&dir).unwrap().batches.len(), 2);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// An in-memory PC on which PrivacyForge is killed before the n-th write.
+struct Dying(MemorySystem, usize);
+
+impl Dying {
+    fn step(&mut self) {
+        assert!(self.1 > 0, "killed");
+        self.1 -= 1;
+    }
+}
+
+impl System for Dying {
+    fn reg_get(&self, h: Hive, p: &str, n: &str) -> backend::Res<Option<RegValue>> {
+        self.0.reg_get(h, p, n)
+    }
+    fn reg_set(&mut self, h: Hive, p: &str, n: &str, v: &RegValue) -> backend::Res<()> {
+        self.step();
+        self.0.reg_set(h, p, n, v)
+    }
+    fn reg_delete(&mut self, h: Hive, p: &str, n: &str) -> backend::Res<()> {
+        self.step();
+        self.0.reg_delete(h, p, n)
+    }
+    fn service_start(&self, n: &str) -> backend::Res<Option<StartType>> {
+        self.0.service_start(n)
+    }
+    fn set_service_start(&mut self, n: &str, s: StartType) -> backend::Res<()> {
+        self.step();
+        self.0.set_service_start(n, s)
+    }
+    fn task_enabled(&self, p: &str) -> backend::Res<Option<bool>> {
+        self.0.task_enabled(p)
+    }
+    fn set_task_enabled(&mut self, p: &str, on: bool) -> backend::Res<()> {
+        self.step();
+        self.0.set_task_enabled(p, on)
+    }
+    fn apps(&self) -> backend::Res<Vec<crate::model::InstalledApp>> {
+        self.0.apps()
+    }
+    fn remove_app(&mut self, n: &str) -> backend::Res<()> {
+        self.step();
+        self.0.remove_app(n)
+    }
+    fn reinstall_app(&mut self, n: &str) -> backend::Res<()> {
+        self.step();
+        self.0.reinstall_app(n)
+    }
+    fn windows_build(&self) -> u32 {
+        self.0.windows_build()
+    }
+    fn is_admin(&self) -> bool {
+        true
+    }
+    fn create_restore_point(&mut self, d: &str) -> backend::Res<()> {
+        self.0.create_restore_point(d)
+    }
+}
+
+#[test]
+fn changes_made_before_a_crash_can_be_undone() {
+    let plan = engine::plan_recommended(&pc(), CAT).unwrap();
+    for made in 0..plan.len() {
+        let dir = temp(&format!("crash-{made}"));
+        let mut sys = Dying(pc(), made);
+        let died = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let _ = apply::run(&mut sys, None, &dir, work(plan.clone()), None);
+        }));
+        assert!(died.is_err());
+        let mut sys = sys.0;
+        let (j, notes) = apply::recover(&sys, &dir).unwrap();
+        assert_eq!(j.ids_all().len(), made);
+        assert!(
+            notes[0].contains(&format!("{made} of {} changes", plan.len())),
+            "{notes:?}"
+        );
+        // Told and entered once only.
+        assert_eq!(apply::recover(&sys, &dir).unwrap(), (j.clone(), Vec::new()));
+
+        // An undo that is killed half way leaves the rest to be undone.
+        let steps = j.undo_plan(&j.ids_all());
+        let undo = Pending {
+            label: "Undo".into(),
+            time: 200,
+            changes: journal::changes_of(&steps),
+            undo: Some(steps),
+        };
+        if made > 1 {
+            let mut dying = Dying(sys, 1);
+            let died = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let _ = apply::run(&mut dying, None, &dir, undo.clone(), None);
+            }));
+            assert!(died.is_err());
+            sys = dying.0;
+            let (j, _) = apply::recover(&sys, &dir).unwrap();
+            assert_eq!(j.ids_all().len(), made - 1);
+        }
+        let j = Journal::load(&dir).unwrap();
+        let steps = j.undo_plan(&j.ids_all());
+        let undo = Pending {
+            changes: journal::changes_of(&steps),
+            undo: Some(steps),
+            ..undo
+        };
+        apply::run(&mut sys, None, &dir, undo, None).unwrap();
+        let fresh = pc();
+        assert_eq!(sys.reg, fresh.reg);
+        assert_eq!(sys.services, fresh.services);
+        assert_eq!(sys.tasks, fresh.tasks);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+#[test]
+fn a_helper_that_stops_half_way_loses_nothing() {
+    // Does not answer, but the first machine-wide change was made.
+    fn silent(_: &ElevatedRequest) -> Result<ElevatedResponse, String> {
+        Err("no answer".into())
+    }
+    let mut sys = pc();
+    sys.admin = false;
+    let plan = engine::plan_recommended(&sys, CAT).unwrap();
+    let first = plan.iter().find(|c| c.needs_admin()).unwrap();
+    backend::write(&mut sys, &first.target, &first.after).unwrap();
+    let res = engine::execute_split(&mut sys, &plan, None, Some(silent));
+    let done: Vec<_> = res.outcomes.iter().filter(|o| o.error.is_none()).collect();
+    assert_eq!(done.len(), 2);
+    let kept = done
+        .iter()
+        .find(|o| o.change.target == first.target)
+        .unwrap();
+    assert_eq!(kept.change.before, first.before);
+}
+
+/// A PC on which one value cannot be read.
+#[test]
+fn one_unreadable_setting_does_not_stop_the_others() {
+    struct Odd(MemorySystem);
+    impl System for Odd {
+        fn reg_get(&self, h: Hive, p: &str, n: &str) -> backend::Res<Option<RegValue>> {
+            if n == "AllowTelemetry" {
+                return Err("Windows denied access".into());
+            }
+            self.0.reg_get(h, p, n)
+        }
+        fn reg_set(&mut self, h: Hive, p: &str, n: &str, v: &RegValue) -> backend::Res<()> {
+            self.0.reg_set(h, p, n, v)
+        }
+        fn reg_delete(&mut self, h: Hive, p: &str, n: &str) -> backend::Res<()> {
+            self.0.reg_delete(h, p, n)
+        }
+        fn service_start(&self, n: &str) -> backend::Res<Option<StartType>> {
+            self.0.service_start(n)
+        }
+        fn set_service_start(&mut self, n: &str, s: StartType) -> backend::Res<()> {
+            self.0.set_service_start(n, s)
+        }
+        fn task_enabled(&self, p: &str) -> backend::Res<Option<bool>> {
+            self.0.task_enabled(p)
+        }
+        fn set_task_enabled(&mut self, p: &str, on: bool) -> backend::Res<()> {
+            self.0.set_task_enabled(p, on)
+        }
+        fn apps(&self) -> backend::Res<Vec<crate::model::InstalledApp>> {
+            Err("no list".into())
+        }
+        fn remove_app(&mut self, n: &str) -> backend::Res<()> {
+            self.0.remove_app(n)
+        }
+        fn reinstall_app(&mut self, n: &str) -> backend::Res<()> {
+            self.0.reinstall_app(n)
+        }
+        fn windows_build(&self) -> u32 {
+            self.0.windows_build()
+        }
+        fn is_admin(&self) -> bool {
+            true
+        }
+        fn create_restore_point(&mut self, d: &str) -> backend::Res<()> {
+            self.0.create_restore_point(d)
+        }
+    }
+    let mut mem = pc();
+    mem.set_service_start("DiagTest", StartType::Disabled)
+        .unwrap();
+    mem.set_task_enabled("\\Test\\Appraiser", false).unwrap();
+    let sys = Odd(mem);
+    let (changes, notes) = engine::plan_many(&sys, CAT.iter().map(|t| (t, Side::Private)));
+    assert!(changes.iter().any(|c| c.tweak == "ads"));
+    assert!(changes.iter().all(|c| c.tweak != "telemetry"));
+    assert_eq!(notes.len(), 1);
+    // The readable parts are private, but it must not count as private.
+    let t = CAT.iter().find(|t| t.id == "telemetry").unwrap();
+    let s = engine::status(&sys, t);
+    assert_eq!(s.state, State::Partial);
+    assert!(s.error.is_some());
+    // The same for a profile; apps that cannot be listed are only noted.
+    let mut p = Profile::from_current("x", CAT, &engine::statuses(&pc(), CAT));
+    p.settings.insert("ads".into(), Side::Private);
+    p.settings.insert("telemetry".into(), Side::Private);
+    p.remove_apps = vec!["Microsoft.BingNews".into()];
+    let plan = profile::plan(&sys, CAT, &p).unwrap();
+    assert!(plan.changes.iter().any(|c| c.tweak == "ads"));
+    assert!(plan.notes.iter().any(|n| n.contains("telemetry")));
+    assert!(plan.notes.iter().any(|n| n.contains("no list")));
+}
+
+#[test]
+fn damaged_settings_keep_what_is_readable() {
+    use crate::settings::{Settings, ThemeChoice};
+    let dir = temp("settings");
+    let path = dir.join("settings.json");
+    std::fs::write(&path, r#"{"theme": 7, "restore_point": false}"#).unwrap();
+    let s = Settings::load(&dir);
+    assert!(!s.restore_point);
+    assert_eq!(s.theme, Settings::default().theme);
+    assert!(dir.join("settings.json.damaged").exists());
+    std::fs::write(&path, "\u{feff}{\"theme\": \"light\"}").unwrap();
+    assert_eq!(Settings::load(&dir).theme, ThemeChoice::Light);
+    std::fs::write(&path, "garbage").unwrap();
+    assert_eq!(Settings::load(&dir), Settings::default());
+    std::fs::remove_dir_all(&dir).unwrap();
 }

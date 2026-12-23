@@ -3,6 +3,7 @@
 //!
 //! The logic lives in this library so that it can be unit-tested; `main.rs`
 //! only parses the command line.
+pub mod apply;
 pub mod apps;
 pub mod backend;
 pub mod catalog;

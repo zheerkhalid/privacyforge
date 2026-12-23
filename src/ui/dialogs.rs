@@ -1,7 +1,7 @@
 //! The preview dialog every change goes through, and the result dialog shown
 //! when something did not work.
 
-use super::app::App;
+use super::app::{group_key, App};
 use super::theme::{pal_ctx, semibold, Icon};
 use super::widgets;
 use crate::engine::Change;
@@ -11,7 +11,7 @@ use eframe::egui::{self, vec2, RichText, ScrollArea};
 fn groups(changes: &[Change]) -> Vec<(String, Vec<&Change>)> {
     let mut out: Vec<(String, Vec<&Change>)> = Vec::new();
     for c in changes {
-        let key = format!("{}\u{1}{}", c.tweak, c.title);
+        let key = group_key(c);
         match out.iter_mut().find(|(k, _)| *k == key) {
             Some((_, list)) => list.push(c),
             None => out.push((key, vec![c])),
@@ -31,8 +31,10 @@ impl App {
         let mut apply = false;
         let mut cancel = false;
         let groups = groups(&preview.changes);
-        let n = preview.changes.len();
-        let admin_n = preview.changes.iter().filter(|c| c.needs_admin()).count();
+        let n = preview.chosen().count();
+        let admin_n = preview.chosen().filter(|c| c.needs_admin()).count();
+        let items = groups.len() - preview.skipped.len();
+        let mut toggle = None;
         let is_undo = preview.undo.is_some();
         let modal = egui::Modal::new(egui::Id::new("preview-dialog"))
             .frame(widgets::modal_frame(ctx))
@@ -44,8 +46,8 @@ impl App {
                     RichText::new(format!(
                         "{n} change{} to {} item{}. Nothing is changed until you press {}.",
                         if n == 1 { "" } else { "s" },
-                        groups.len(),
-                        if groups.len() == 1 { "" } else { "s" },
+                        items,
+                        if items == 1 { "" } else { "s" },
                         if is_undo { "Undo" } else { "Apply" }
                     ))
                     .color(p.muted),
@@ -66,8 +68,42 @@ impl App {
                             .show(ui, |ui| {
                                 for (key, list) in &groups {
                                     let title = key.split('\u{1}').nth(1).unwrap_or_default();
+                                    let on = !preview.skipped.contains(key);
                                     ui.horizontal(|ui| {
-                                        ui.label(RichText::new(title).font(semibold(14.0)));
+                                        // With a single item there is nothing to choose.
+                                        if groups.len() > 1 {
+                                            let (rect, tick) = ui.allocate_exact_size(
+                                                vec2(20.0, 20.0),
+                                                egui::Sense::click(),
+                                            );
+                                            widgets::paint_checkbox(
+                                                ui,
+                                                rect,
+                                                Some(on),
+                                                tick.hovered(),
+                                            );
+                                            if tick
+                                                .on_hover_text("Untick to leave this one as it is")
+                                                .clicked()
+                                            {
+                                                toggle = Some(key.clone());
+                                            }
+                                        }
+                                        let color = if on { p.text } else { p.faint };
+                                        let name = ui.add(
+                                            egui::Label::new(
+                                                RichText::new(title)
+                                                    .font(semibold(14.0))
+                                                    .color(color),
+                                            )
+                                            .sense(egui::Sense::click()),
+                                        );
+                                        if groups.len() > 1 && name.clicked() {
+                                            toggle = Some(key.clone());
+                                        }
+                                        if !on {
+                                            widgets::badge(ui, "Left as it is", p.muted);
+                                        }
                                         if list.iter().any(|c| c.needs_admin()) {
                                             widgets::badge(ui, "Whole PC", p.info);
                                         }
@@ -152,10 +188,41 @@ impl App {
                     }
                 });
             });
+        if let (Some(key), Some(preview)) = (toggle, &mut self.preview) {
+            if !preview.skipped.remove(&key) {
+                preview.skipped.insert(key);
+            }
+        }
         if apply {
             self.confirm_preview();
         } else if cancel || modal.should_close() {
             self.preview = None;
+        }
+    }
+
+    /// Something that must not go by unread, such as unfinished work.
+    pub(super) fn notice_dialog(&mut self, ctx: &egui::Context) {
+        let Some(text) = &self.notice else {
+            return;
+        };
+        let p = pal_ctx(ctx);
+        let mut close = false;
+        let modal = egui::Modal::new(egui::Id::new("notice-dialog"))
+            .frame(widgets::modal_frame(ctx))
+            .show(ctx, |ui| {
+                ui.set_width(520.0);
+                ui.label(RichText::new("Please note").font(semibold(20.0)));
+                ui.add_space(4.0);
+                ui.label(RichText::new(text).color(p.muted));
+                ui.add_space(10.0);
+                widgets::button_row(ui, |ui| {
+                    if widgets::primary_button(ui, "Close", true).clicked() {
+                        close = true;
+                    }
+                });
+            });
+        if close || modal.should_close() {
+            self.notice = None;
         }
     }
 

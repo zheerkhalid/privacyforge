@@ -75,16 +75,23 @@ pub fn status(sys: &dyn System, tweak: &Tweak) -> Status {
         }
     }
     let present: Vec<&OpStatus> = ops.iter().filter(|o| !o.missing).collect();
-    let state =
-        if (tweak.min_build > 0 && sys.windows_build() < tweak.min_build) || present.is_empty() {
-            State::NotApplicable
-        } else if present.iter().all(|o| o.private) {
-            State::Private
-        } else if present.iter().any(|o| o.private) {
+    let old_build = tweak.min_build > 0 && sys.windows_build() < tweak.min_build;
+    let state = if old_build || (present.is_empty() && error.is_none()) {
+        State::NotApplicable
+    } else if error.is_some() {
+        // A part that cannot be read must not be taken for private.
+        if present.iter().any(|o| o.private) {
             State::Partial
         } else {
             State::NotPrivate
-        };
+        }
+    } else if present.iter().all(|o| o.private) {
+        State::Private
+    } else if present.iter().any(|o| o.private) {
+        State::Partial
+    } else {
+        State::NotPrivate
+    };
     Status {
         id: tweak.id,
         state,
@@ -186,6 +193,39 @@ pub fn plan_recommended(sys: &dyn System, catalog: &[Tweak]) -> Res<Vec<Change>>
         out.extend(plan_tweak(sys, t, Side::Private)?);
     }
     Ok(out)
+}
+
+/// The changes that move several settings to a side, in one list, and what
+/// was left out because it could not be read.
+pub fn plan_many<'a>(
+    sys: &dyn System,
+    tweaks: impl IntoIterator<Item = (&'a Tweak, Side)>,
+) -> (Vec<Change>, Vec<String>) {
+    let (mut changes, mut notes) = (Vec::new(), Vec::new());
+    for (t, side) in tweaks {
+        match plan_tweak(sys, t, side) {
+            Ok(c) => changes.extend(c),
+            Err(e) => notes.push(format!(
+                "\"{}\" could not be read and is left as it is: {e}",
+                t.title
+            )),
+        }
+    }
+    (changes, notes)
+}
+
+/// Looks at the PC to see which changes were made; the others get `why`.
+pub fn made(sys: &dyn System, changes: &[Change], why: &str) -> Vec<Outcome> {
+    changes
+        .iter()
+        .map(|c| {
+            let there = backend::read(sys, &c.target).is_ok_and(|now| same(&now, &c.after));
+            Outcome {
+                change: c.clone(),
+                error: (!there || same(&c.before, &c.after)).then(|| why.to_string()),
+            }
+        })
+        .collect()
 }
 
 /// What happened to one change.
@@ -302,10 +342,8 @@ pub fn execute_split(
             }
             Err(e) => {
                 result.restore_point = restore_point.as_ref().map(|_| Err(e.clone()));
-                order.extend(admin.iter().map(|c| Outcome {
-                    change: c.clone(),
-                    error: Some(e.clone()),
-                }));
+                // The helper may have stopped half way: see what it did.
+                order.extend(made(sys, &admin, &e));
             }
         }
     } else if let Some(d) = &restore_point {
@@ -351,8 +389,18 @@ pub struct Reverted {
 /// Compares what the journal says PrivacyForge set with what is there now.
 pub fn reverted(sys: &dyn System, journal: &Journal) -> Vec<Reverted> {
     let mut out = Vec::new();
+    // Listing the apps takes seconds, so it is done once for all of them.
+    let mut apps = None;
     for e in journal.latest_active() {
-        let Ok(now) = backend::read(sys, &e.target) else {
+        let now = match &e.target {
+            Target::App { name } => apps
+                .get_or_insert_with(|| sys.apps())
+                .as_ref()
+                .map(|list| Snap::App(list.iter().any(|a| a.name.eq_ignore_ascii_case(name))))
+                .map_err(|e| e.clone()),
+            target => backend::read(sys, target),
+        };
+        let Ok(now) = now else {
             continue;
         };
         if now.missing() {

@@ -3,7 +3,7 @@
 use eframe::egui;
 use privacyforge::backend::System;
 use privacyforge::engine;
-use privacyforge::journal::Journal;
+use privacyforge::journal::{Journal, Pending};
 use privacyforge::live::LiveSystem;
 use privacyforge::profile::{self, Profile};
 use privacyforge::ui::{self, Options};
@@ -24,7 +24,7 @@ const USAGE: &str = "PrivacyForge: Windows privacy settings and built-in app cle
                                         render a page of the demo to a PNG and exit
                                         (views: overview, settings, settings-ai,
                                         settings-search, pending, preview, apps,
-                                        history, profiles, about)
+                                        history, interrupted, profiles, about)
   PrivacyForge.exe --selftest           run apply, revert detection and undo against a
                                         scratch registry key that is deleted afterwards
   --data <folder>                       keep the undo journal here instead of
@@ -170,20 +170,27 @@ fn apply_profile_command(dir: &Path, file: &Path, dry_run: bool) -> Result<bool,
         println!("Dry run: nothing was changed.");
         return Ok(true);
     }
-    let mut journal = Journal::load(dir)?;
-    let result = engine::execute_split(
-        &mut sys,
-        &plan.changes,
-        None,
-        Some(privacyforge::elevate::run_elevated),
-    );
     let label = if p.name.is_empty() {
         "Apply profile".to_string()
     } else {
         format!("Apply profile \u{201c}{}\u{201d}", p.name)
     };
-    journal.record(&label, &result.outcomes, false, privacyforge::sys::now());
-    journal.save(dir)?;
+    let ran = privacyforge::apply::run(
+        &mut sys,
+        Some(privacyforge::elevate::run_elevated),
+        dir,
+        Pending {
+            label,
+            time: privacyforge::sys::now(),
+            changes: plan.changes,
+            undo: None,
+        },
+        None,
+    )?;
+    for n in &ran.notes {
+        println!("note: {n}");
+    }
+    let result = ran.result;
     let failed: Vec<_> = result
         .outcomes
         .iter()
@@ -202,6 +209,11 @@ fn apply_profile_command(dir: &Path, file: &Path, dry_run: bool) -> Result<bool,
         result.outcomes.len() - failed.len(),
         failed.len()
     );
+    if let Err(e) = &ran.saved {
+        return Err(format!(
+            "the undo journal could not be saved ({e}). The changes are noted and will be entered the next time PrivacyForge starts."
+        ));
+    }
     Ok(failed.is_empty())
 }
 

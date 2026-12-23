@@ -21,7 +21,7 @@ PrivacyForge reads where 135 privacy settings stand on your PC, explains each on
   <img alt="Undo" src="https://img.shields.io/badge/undo-every%20change-F2B53A?style=flat-square" />
   <img alt="Setup and portable" src="https://img.shields.io/badge/setup%20%2B%20portable-no%20runtimes-10C98F?style=flat-square" />
   <img alt="No telemetry" src="https://img.shields.io/badge/telemetry-none-10C98F?style=flat-square" />
-  <img alt="Tests" src="https://img.shields.io/badge/tests-55%20passing-10C98F?style=flat-square" />
+  <img alt="Tests" src="https://img.shields.io/badge/tests-66%20passing-10C98F?style=flat-square" />
   <img alt="Made by Zheer Khalid" src="https://img.shields.io/badge/made%20by-Zheer%20Khalid-FF5A4E?style=flat-square" />
 </p>
 
@@ -39,7 +39,7 @@ PrivacyForge reads where 135 privacy settings stand on your PC, explains each on
 ---
 
 > [!NOTE]
-> **First release.** Reading the current state of every setting, the whole apply / undo / revert-detection cycle, profiles and the report have been tested, the cycle against a scratch registry key and an in-memory PC. Applying settings, removing apps, the administrator prompt and restore points have **not** yet been run on a real PC: the developer's own PC was only read, never changed. Make a restore point (PrivacyForge offers to) before your first apply.
+> **New program.** Reading the current state of every setting, the whole apply / undo / revert-detection cycle, profiles and the report have been tested, the cycle against a scratch registry key and an in-memory PC. Applying settings, removing apps, the administrator prompt and restore points have **not** yet been run on a real PC: the developer's own PC was only read, never changed. Make a restore point (PrivacyForge offers to) before your first apply.
 
 ## ✨ Features
 
@@ -77,7 +77,8 @@ PrivacyForge reads where 135 privacy settings stand on your PC, explains each on
 <td valign="top">
 
 ### ↩️ Undo and safety
-- Every change journaled with its previous value
+- Every change journaled with its previous value, before it is made: also after a crash, what was changed can be undone
+- Untick anything in the preview that should stay as it is
 - Undo one setting, one apply, or everything
 - Optional System Restore point before applying
 - Profiles (JSON) to save your setup and apply it on another PC

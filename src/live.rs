@@ -1,13 +1,9 @@
 //! The real PC: registry, services, scheduled tasks, app packages.
 //!
 //! * Registry: through `winreg`, always in the 64-bit view
-//!   (`KEY_WOW64_64KEY`). `REG_DWORD` is read as [`RegValue::Dword`];
-//!   `REG_SZ` and `REG_EXPAND_SZ` as [`RegValue::String`]; `REG_MULTI_SZ` as
-//!   one string with the parts joined by newlines. Any other type (binary,
-//!   QWORD, ...) is read as a *description* string such as
-//!   `(REG_BINARY value, 8 bytes)`, so it shows as "not private" instead of
-//!   failing the whole page. (The elevated helper refuses to write a string
-//!   where the catalog expects a number, see [`crate::elevate::validate`].)
+//!   (`KEY_WOW64_64KEY`). `REG_DWORD` is read as [`RegValue::Dword`], `REG_SZ`
+//!   as [`RegValue::String`]; every other type keeps its type and bytes
+//!   ([`RegValue::Raw`]), so an undo writes back exactly what was there.
 //! * Services: the `Start` value under
 //!   `HKLM\SYSTEM\CurrentControlSet\Services\<name>`. Changing it does not
 //!   stop or start a running service; the new start type takes effect the
@@ -61,33 +57,23 @@ fn describe(root: &str, path: &str, name: &str) -> String {
     format!("{root}\\{path} \u{203a} {name}")
 }
 
-/// Converts a raw registry value; see the module docs for the type rules.
-fn convert(raw: &winreg::RegValue) -> RegValue {
-    match raw.vtype {
-        RegType::REG_DWORD if raw.bytes.len() >= 4 => RegValue::Dword(u32::from_le_bytes([
-            raw.bytes[0],
-            raw.bytes[1],
-            raw.bytes[2],
-            raw.bytes[3],
-        ])),
-        RegType::REG_SZ | RegType::REG_EXPAND_SZ | RegType::REG_MULTI_SZ => {
-            let wide: Vec<u16> = raw
-                .bytes
-                .as_chunks::<2>()
-                .0
-                .iter()
-                .map(|c| u16::from_le_bytes(*c))
-                .collect();
-            let text = String::from_utf16_lossy(&wide);
-            let parts: Vec<&str> = text.split('\0').filter(|s| !s.is_empty()).collect();
-            if raw.vtype == RegType::REG_MULTI_SZ {
-                RegValue::String(parts.join("\n"))
-            } else {
-                RegValue::String(parts.first().copied().unwrap_or("").to_string())
-            }
-        }
-        ref t => RegValue::String(format!("({t:?} value, {} bytes)", raw.bytes.len())),
-    }
+/// The `winreg` name of a registry type number.
+fn reg_type(kind: u32) -> Option<RegType> {
+    Some(match kind {
+        0 => RegType::REG_NONE,
+        1 => RegType::REG_SZ,
+        2 => RegType::REG_EXPAND_SZ,
+        3 => RegType::REG_BINARY,
+        4 => RegType::REG_DWORD,
+        5 => RegType::REG_DWORD_BIG_ENDIAN,
+        6 => RegType::REG_LINK,
+        7 => RegType::REG_MULTI_SZ,
+        8 => RegType::REG_RESOURCE_LIST,
+        9 => RegType::REG_FULL_RESOURCE_DESCRIPTOR,
+        10 => RegType::REG_RESOURCE_REQUIREMENTS_LIST,
+        11 => RegType::REG_QWORD,
+        _ => return None,
+    })
 }
 
 fn raw_get(root: &RegKey, root_name: &str, path: &str, name: &str) -> Res<Option<RegValue>> {
@@ -98,7 +84,7 @@ fn raw_get(root: &RegKey, root_name: &str, path: &str, name: &str) -> Res<Option
         Err(e) => return Err(reg_err(&e, &what())),
     };
     match key.get_raw_value(name) {
-        Ok(raw) => Ok(Some(convert(&raw))),
+        Ok(raw) => Ok(Some(RegValue::from_bytes(raw.vtype as u32, &raw.bytes))),
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(e) => Err(reg_err(&e, &what())),
     }
@@ -106,12 +92,30 @@ fn raw_get(root: &RegKey, root_name: &str, path: &str, name: &str) -> Res<Option
 
 fn raw_set(root: &RegKey, root_name: &str, path: &str, name: &str, value: &RegValue) -> Res<()> {
     let what = || describe(root_name, path, name);
+    if let RegValue::String(s) = value {
+        // Up to version 1.0.1 the journal kept only this description of
+        // values that are neither numbers nor text.
+        if s.starts_with("(REG_") && s.ends_with(" bytes)") {
+            return Err(format!(
+                "{}: an older version of PrivacyForge did not record what was there exactly, so it cannot be put back",
+                what()
+            ));
+        }
+    }
     let (key, _) = root
         .create_subkey_with_flags(path, KEY_WRITE | KEY_WOW64_64KEY)
         .map_err(|e| reg_err(&e, &what()))?;
     let r = match value {
         RegValue::Dword(v) => key.set_value(name, v),
         RegValue::String(s) => key.set_value(name, s),
+        RegValue::Raw { .. } => {
+            let (kind, bytes) = value
+                .to_bytes()
+                .ok_or_else(|| format!("{}: the recorded value is damaged", what()))?;
+            let vtype =
+                reg_type(kind).ok_or_else(|| format!("{}: unknown value type {kind}", what()))?;
+            key.set_raw_value(name, &winreg::RegValue { bytes, vtype })
+        }
     };
     r.map_err(|e| reg_err(&e, &what()))
 }
@@ -830,15 +834,15 @@ mod tests {
             bytes: 5u32.to_le_bytes().to_vec(),
             vtype: RegType::REG_DWORD,
         };
+        let convert =
+            |raw: &winreg::RegValue| RegValue::from_bytes(raw.vtype.clone() as u32, &raw.bytes);
         assert_eq!(convert(&dword), RegValue::Dword(5));
         let bin = winreg::RegValue {
             bytes: vec![1, 2, 3],
             vtype: RegType::REG_BINARY,
         };
-        assert_eq!(
-            convert(&bin),
-            RegValue::String("(REG_BINARY value, 3 bytes)".into())
-        );
+        assert_eq!(convert(&bin).to_string(), "binary data, 3 bytes");
+        assert_eq!(convert(&bin).to_bytes(), Some((3, vec![1, 2, 3])));
         let sz: Vec<u8> = "Hi\0"
             .encode_utf16()
             .flat_map(|u| u.to_le_bytes())
@@ -847,7 +851,57 @@ mod tests {
             bytes: sz,
             vtype: RegType::REG_EXPAND_SZ,
         };
-        assert_eq!(convert(&s), RegValue::String("Hi".into()));
+        assert_eq!(convert(&s).text().as_deref(), Some("Hi"));
+        assert_eq!(convert(&s).to_string(), "\"Hi\"");
+        for kind in 0..=11 {
+            assert_eq!(reg_type(kind).unwrap() as u32, kind);
+        }
+        assert!(reg_type(12).is_none());
+    }
+
+    /// An undo must put back type and bytes, whatever was there.
+    #[test]
+    fn every_value_type_is_put_back_exactly() {
+        let mut sys = TestKeySystem::new().unwrap();
+        let (hive, path) = (Hive::LocalMachine, r"SOFTWARE\Types");
+        let wide = |s: &str| -> Vec<u8> { s.encode_utf16().flat_map(u16::to_le_bytes).collect() };
+        let cases = [
+            (RegType::REG_BINARY, vec![1, 2, 3, 0, 255]),
+            (RegType::REG_EXPAND_SZ, wide("%TEMP%\\x\0")),
+            (RegType::REG_MULTI_SZ, wide("one\0two\0\0")),
+            (RegType::REG_QWORD, 7u64.to_le_bytes().to_vec()),
+            (RegType::REG_DWORD, vec![9, 0, 0, 0]),
+            // A number of the wrong length, and text without its final zero.
+            (RegType::REG_DWORD, vec![9, 0]),
+            (RegType::REG_SZ, wide("open")),
+            (RegType::REG_SZ, wide("")),
+            (RegType::REG_SZ, wide("text\0")),
+            (RegType::REG_NONE, vec![]),
+        ];
+        let key = |sys: &TestKeySystem| {
+            RegKey::predef(HKEY_CURRENT_USER)
+                .create_subkey_with_flags(
+                    sys.path(hive, path),
+                    KEY_READ | KEY_WRITE | KEY_WOW64_64KEY,
+                )
+                .unwrap()
+                .0
+        };
+        for (vtype, bytes) in cases {
+            let raw = winreg::RegValue { bytes, vtype };
+            key(&sys).set_raw_value("v", &raw).unwrap();
+            let before = sys.reg_get(hive, path, "v").unwrap().unwrap();
+            // Through the journal's text form, as in real life.
+            let kept: RegValue =
+                serde_json::from_str(&serde_json::to_string(&before).unwrap()).unwrap();
+            sys.reg_set(hive, path, "v", &RegValue::Dword(1)).unwrap();
+            sys.reg_set(hive, path, "v", &kept).unwrap();
+            let back = key(&sys).get_raw_value("v").unwrap();
+            assert_eq!((back.vtype, back.bytes), (raw.vtype, raw.bytes));
+        }
+        // Version 1.0.1 kept only a description of such values.
+        let old = RegValue::String("(REG_BINARY value, 5 bytes)".into());
+        assert!(sys.reg_set(hive, path, "v", &old).is_err());
     }
 
     /// Lists apps through PowerShell (read-only). Run with `--ignored`.

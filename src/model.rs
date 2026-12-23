@@ -27,13 +27,104 @@ impl Hive {
 pub enum RegValue {
     Dword(u32),
     String(String),
+    /// Any other type (`REG_EXPAND_SZ`, `REG_BINARY`, ...), byte for byte, so
+    /// that an undo puts back exactly what was there.
+    Raw {
+        /// The registry's number for the type (3 = `REG_BINARY`).
+        kind: u32,
+        /// The bytes as lower-case hexadecimal text.
+        hex: String,
+    },
+}
+
+/// The registry's numbers for the types PrivacyForge writes back.
+pub const REG_SZ: u32 = 1;
+pub const REG_EXPAND_SZ: u32 = 2;
+pub const REG_DWORD: u32 = 4;
+pub const REG_MULTI_SZ: u32 = 7;
+pub const REG_QWORD: u32 = 11;
+
+/// The text in the bytes of a registry value (parts of a list on lines).
+fn wide_text(bytes: &[u8]) -> String {
+    let wide: Vec<u16> = bytes
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|c| u16::from_le_bytes(*c))
+        .collect();
+    let text = String::from_utf16_lossy(&wide);
+    let parts: Vec<&str> = text.split('\0').filter(|s| !s.is_empty()).collect();
+    parts.join("\n")
+}
+
+fn wide_bytes(text: &str) -> Vec<u8> {
+    text.encode_utf16()
+        .chain(std::iter::once(0))
+        .flat_map(u16::to_le_bytes)
+        .collect()
+}
+
+impl RegValue {
+    /// A value from its registry type and bytes.
+    pub fn from_bytes(kind: u32, bytes: &[u8]) -> RegValue {
+        match (kind, bytes) {
+            (REG_DWORD, &[a, b, c, d]) => RegValue::Dword(u32::from_le_bytes([a, b, c, d])),
+            // Text that would come out the same when it is written again.
+            (REG_SZ, _) if wide_bytes(&wide_text(bytes)) == bytes => {
+                RegValue::String(wide_text(bytes))
+            }
+            _ => RegValue::Raw {
+                kind,
+                hex: bytes.iter().map(|b| format!("{b:02x}")).collect(),
+            },
+        }
+    }
+
+    /// The registry type and the bytes; `None` for damaged hexadecimal text.
+    pub fn to_bytes(&self) -> Option<(u32, Vec<u8>)> {
+        match self {
+            RegValue::Dword(v) => Some((REG_DWORD, v.to_le_bytes().to_vec())),
+            RegValue::String(s) => Some((REG_SZ, wide_bytes(s))),
+            RegValue::Raw { kind, hex } => {
+                if hex.len() % 2 != 0 || !hex.is_ascii() {
+                    return None;
+                }
+                (0..hex.len())
+                    .step_by(2)
+                    .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).ok())
+                    .collect::<Option<Vec<u8>>>()
+                    .map(|b| (*kind, b))
+            }
+        }
+    }
+
+    /// The text of a text value, whichever of the text types it has.
+    pub fn text(&self) -> Option<String> {
+        match self {
+            RegValue::String(s) => Some(s.clone()),
+            RegValue::Raw {
+                kind: REG_SZ | REG_EXPAND_SZ | REG_MULTI_SZ,
+                ..
+            } => self.to_bytes().map(|(_, b)| wide_text(&b)),
+            _ => None,
+        }
+    }
 }
 
 impl std::fmt::Display for RegValue {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            RegValue::Dword(v) => write!(f, "{v}"),
-            RegValue::String(s) => write!(f, "\"{s}\""),
+        if let Some(text) = self.text() {
+            return write!(f, "\"{text}\"");
+        }
+        match (self, self.to_bytes()) {
+            (RegValue::Dword(v), _) => write!(f, "{v}"),
+            (_, Some((REG_QWORD, b))) if b.len() == 8 => {
+                let mut a = [0u8; 8];
+                a.copy_from_slice(&b);
+                write!(f, "{}", u64::from_le_bytes(a))
+            }
+            (_, Some((_, b))) => write!(f, "binary data, {} bytes", b.len()),
+            _ => write!(f, "binary data"),
         }
     }
 }
@@ -61,7 +152,7 @@ impl Val {
         match (self, current) {
             (Val::Absent, None) => true,
             (Val::Dword(a), Some(RegValue::Dword(b))) => a == *b,
-            (Val::Str(a), Some(RegValue::String(b))) => a.eq_ignore_ascii_case(b),
+            (Val::Str(a), Some(b)) => b.text().is_some_and(|b| a.eq_ignore_ascii_case(&b)),
             _ => false,
         }
     }

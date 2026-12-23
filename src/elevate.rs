@@ -39,6 +39,37 @@ impl Drop for TempFiles {
 /// This blocks until the helper finishes (including while the UAC prompt is
 /// shown), so call it from a worker thread, not the UI thread.
 pub fn run_elevated(req: &ElevatedRequest) -> Res<ElevatedResponse> {
+    let mut resp = run_helper(&spell_out(req, catalog::catalog()))?;
+    // Answer in the caller's own words.
+    for (o, c) in resp.outcomes.iter_mut().zip(&req.changes) {
+        if o.change.target == c.target {
+            o.change.after = c.after.clone();
+        }
+    }
+    Ok(resp)
+}
+
+/// An undo may have to put back a value whose type is not the one the catalog
+/// uses (somebody had stored a number as text). The helper accepts that only
+/// when type and bytes are spelled out, so it cannot happen by mistake.
+fn spell_out(req: &ElevatedRequest, catalog: &[Tweak]) -> ElevatedRequest {
+    let mut req = req.clone();
+    for c in &mut req.changes {
+        let alone = ElevatedRequest {
+            restore_point: None,
+            changes: vec![c.clone()],
+        };
+        if let (Err(_), Snap::Reg(Some(v))) = (validate(&alone, catalog), &c.after) {
+            if let Some((kind, bytes)) = v.to_bytes() {
+                let hex = bytes.iter().map(|b| format!("{b:02x}")).collect();
+                c.after = Snap::Reg(Some(RegValue::Raw { kind, hex }));
+            }
+        }
+    }
+    req
+}
+
+fn run_helper(req: &ElevatedRequest) -> Res<ElevatedResponse> {
     use std::io::Write;
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -177,6 +208,10 @@ fn allowed_after(op: &Op, after: &Snap) -> bool {
     // kind is allowed, as long as a registry value keeps the catalog's type.
     match (op, after) {
         (Op::Reg { .. }, Snap::Reg(None)) => true,
+        // What was there with another type, spelled out byte for byte.
+        (Op::Reg { .. }, Snap::Reg(Some(v @ RegValue::Raw { .. }))) => v
+            .to_bytes()
+            .is_some_and(|(kind, b)| kind <= 11 && b.len() <= 64 * 1024),
         (
             Op::Reg {
                 private, default, ..
@@ -268,7 +303,14 @@ pub fn validate(req: &ElevatedRequest, catalog: &[Tweak]) -> Result<(), String> 
 
 fn write_response(path: &Path, resp: &ElevatedResponse) -> bool {
     match serde_json::to_vec(resp) {
-        Ok(bytes) => std::fs::write(path, bytes).is_ok(),
+        // Never over an existing file: this process has administrator
+        // rights, and the path comes from one that does not.
+        Ok(bytes) => std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)
+            .and_then(|mut f| std::io::Write::write_all(&mut f, &bytes))
+            .is_ok(),
         Err(_) => false,
     }
 }
@@ -510,5 +552,46 @@ mod tests {
         assert_eq!(resp.outcomes.len(), 1);
         assert!(resp.outcomes[0].error.is_some());
         assert!(matches!(resp.restore_point, Some(Err(_))));
+    }
+
+    /// Undoing may have to put back a value of another type.
+    #[test]
+    fn an_undo_of_another_type_is_spelled_out() {
+        let t = || reg(r"SOFTWARE\Policies\Test", "AllowThing");
+        let text = Snap::Reg(Some(RegValue::String("0".into())));
+        let plain = req(vec![change(t(), text)]);
+        assert!(validate(&plain, TWEAKS).is_err());
+        let sent = spell_out(&plain, TWEAKS);
+        validate(&sent, TWEAKS).unwrap();
+        let Snap::Reg(Some(v)) = &sent.changes[0].after else {
+            panic!()
+        };
+        assert_eq!(v.to_bytes(), RegValue::String("0".into()).to_bytes());
+        // What the catalog knows stays as it is, and a target that is not in
+        // the catalog stays refused.
+        let known = req(vec![change(t(), Snap::Reg(Some(RegValue::Dword(0))))]);
+        assert_eq!(spell_out(&known, TWEAKS).changes, known.changes);
+        let raw = |hex: String| Snap::Reg(Some(RegValue::Raw { kind: 3, hex }));
+        let other = req(vec![change(reg(r"SOFTWARE\Other", "X"), raw("00".into()))]);
+        assert!(validate(&other, TWEAKS).is_err());
+        let huge = req(vec![change(t(), raw("00".repeat(65 * 1024)))]);
+        assert!(validate(&huge, TWEAKS).is_err());
+        let broken = req(vec![change(t(), raw("0x".into()))]);
+        assert!(validate(&broken, TWEAKS).is_err());
+    }
+
+    #[test]
+    fn the_helper_never_writes_over_a_file() {
+        let dir = std::env::temp_dir().join(format!("pf-answer-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("answer.json");
+        std::fs::write(&path, "precious").unwrap();
+        assert!(!write_response(&path, &ElevatedResponse::default()));
+        assert_eq!(std::fs::read(&path).unwrap(), b"precious");
+        assert!(write_response(
+            &dir.join("new.json"),
+            &ElevatedResponse::default()
+        ));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }
