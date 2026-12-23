@@ -130,7 +130,7 @@ Get it from the [**latest release**](https://github.com/zheerkhalid/privacyforge
 |---|---|
 | `PrivacyForge-Setup.exe` | Installer with shortcuts and an uninstaller (no administrator rights needed) |
 | `PrivacyForge-x.y.z-portable-x64.zip` | Portable: unzip and run |
-| `PrivacyForge.exe` | The bare 4.6 MB EXE |
+| `PrivacyForge.exe` | The bare 4.7 MB EXE |
 
 ## ⚠️ Good to know
 
